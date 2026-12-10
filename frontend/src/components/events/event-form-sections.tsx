@@ -161,7 +161,9 @@ export function TicketsSection({ lockedCounts = {} }: { lockedCounts?: Record<st
   const { register, control, watch, setValue } = useFormContext<EventFormValues>();
   const err = useFieldError();
   const { fields, append, remove } = useFieldArray({ control, name: 'tickets' });
-  const tickets = watch('tickets');
+  // Can be undefined on the first render: the form only has values once eventToForm() has
+  // been applied via form.reset() in an effect in the parent, one tick after mount.
+  const tickets = watch('tickets') ?? [];
   const ticketTotal = tickets.reduce((sum, t) => sum + (Number(t.capacity) || 0), 0);
 
   return (
