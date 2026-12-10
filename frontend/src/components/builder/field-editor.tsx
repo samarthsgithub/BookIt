@@ -10,6 +10,10 @@ import type { FormField } from '@/lib/types';
 import { FIELD_TYPES, isOptionField } from '@/lib/validation';
 
 const toNumber = (v: string) => (v === '' ? null : Number(v));
+const hasDuplicateOptions = (options: string[]) => {
+  const normalized = options.map((o) => o.trim().toLowerCase()).filter(Boolean);
+  return new Set(normalized).size !== normalized.length;
+};
 
 /** Edits one form field's settings: label, type, required, options and validation rules. */
 export function FieldEditor({ field, onChange }: { field: FormField; onChange: (patch: Partial<FormField>) => void }) {
@@ -73,29 +77,40 @@ export function FieldEditor({ field, onChange }: { field: FormField; onChange: (
             <Button variant="secondary" size="sm" onClick={() => onChange({ options: [...field.options, `Option ${field.options.length + 1}`] })} disabled={field.options.length >= 50}>
               <Plus className="h-4 w-4" /> Add option
             </Button>
+            {hasDuplicateOptions(field.options) && <p className="text-xs text-red-600">Two options are identical — rename one</p>}
           </div>
         </Field>
       )}
 
       {isText && (
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Min length">
-            <Input type="number" min={0} value={rules.minLength ?? ''} onChange={(e) => setRule({ minLength: toNumber(e.target.value) })} />
-          </Field>
-          <Field label="Max length">
-            <Input type="number" min={1} value={rules.maxLength ?? ''} onChange={(e) => setRule({ maxLength: toNumber(e.target.value) })} />
-          </Field>
-        </div>
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Min length">
+              <Input type="number" min={0} value={rules.minLength ?? ''} onChange={(e) => setRule({ minLength: toNumber(e.target.value) })} />
+            </Field>
+            <Field label="Max length">
+              <Input type="number" min={1} value={rules.maxLength ?? ''} onChange={(e) => setRule({ maxLength: toNumber(e.target.value) })} />
+            </Field>
+          </div>
+          {rules.minLength != null && rules.maxLength != null && rules.minLength > rules.maxLength && (
+            <p className="text-xs text-red-600">Min length cannot exceed max length</p>
+          )}
+        </>
       )}
       {field.type === 'NUMBER' && (
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Minimum value">
-            <Input type="number" value={rules.min ?? ''} onChange={(e) => setRule({ min: toNumber(e.target.value) })} />
-          </Field>
-          <Field label="Maximum value">
-            <Input type="number" value={rules.max ?? ''} onChange={(e) => setRule({ max: toNumber(e.target.value) })} />
-          </Field>
-        </div>
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Minimum value">
+              <Input type="number" value={rules.min ?? ''} onChange={(e) => setRule({ min: toNumber(e.target.value) })} />
+            </Field>
+            <Field label="Maximum value">
+              <Input type="number" value={rules.max ?? ''} onChange={(e) => setRule({ max: toNumber(e.target.value) })} />
+            </Field>
+          </div>
+          {rules.min != null && rules.max != null && rules.min > rules.max && (
+            <p className="text-xs text-red-600">Minimum value cannot exceed maximum value</p>
+          )}
+        </>
       )}
     </div>
   );

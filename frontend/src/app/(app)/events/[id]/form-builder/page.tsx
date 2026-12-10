@@ -25,10 +25,18 @@ const withKeys = (fields: FormField[]): EditableField[] => fields.map((f) => ({ 
 
 /** Client-side check before saving (the API validates again). */
 function findProblem(fields: EditableField[]): string | null {
+  const seenLabels = new Set<string>();
   for (const f of fields) {
-    if (!f.label.trim()) return 'Every question needs a label';
-    if (isOptionField(f.type) && f.options.filter((o) => o.trim()).length === 0) return `"${f.label}" needs at least one option`;
-    if (isOptionField(f.type) && new Set(f.options).size !== f.options.length) return `"${f.label}" has duplicate options`;
+    const label = f.label.trim();
+    if (!label) return 'Every question needs a label';
+    const normalized = label.toLowerCase();
+    if (seenLabels.has(normalized)) return `Two questions are both named "${label}" — rename one`;
+    seenLabels.add(normalized);
+    if (isOptionField(f.type) && f.options.filter((o) => o.trim()).length === 0) return `"${label}" needs at least one option`;
+    if (isOptionField(f.type) && new Set(f.options.map((o) => o.trim().toLowerCase())).size !== f.options.length) return `"${label}" has duplicate options`;
+    const v = f.validation;
+    if (v?.minLength != null && v?.maxLength != null && v.minLength > v.maxLength) return `"${label}": min length cannot exceed max length`;
+    if (v?.min != null && v?.max != null && v.min > v.max) return `"${label}": minimum value cannot exceed maximum value`;
   }
   return null;
 }
