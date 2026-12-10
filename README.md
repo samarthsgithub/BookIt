@@ -311,3 +311,4 @@ Covers: dynamic form validation (formats, ranges, options, required and optional
 * Rate limits are kept in memory, which is fine for a single instance. Multiple instances would need a shared store such as Redis.
 * The free Render plan sleeps when idle, so the first request after a while can take about 30–50 seconds. A scheduled GitHub Actions job (`.github/workflows/keep-alive.yml`) pings `/health` every 10 minutes to keep it warm.
 * Without `RESEND_API_KEY` (or `SMTP_*`) set, confirmation emails are only logged on the server.
+* The deployed instance uses Resend's sandbox sender (`onboarding@resend.dev`) with no domain verified, so Resend only delivers to the account owner's own address, not to arbitrary attendee emails (it never fails the registration itself — see `sendConfirmationEmail` in `registration.service.ts`). Verifying a real domain in Resend removes this limit.
