@@ -1,0 +1,234 @@
+// EventHub database schema.
+// Ownership chain: Organization -> Event -> (LandingPage, FormField, TicketCategory, Registration).
+// Every org-scoped query filters by organizationId so one organization can never read another's data.
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Accounts ----------
+
+model Organization {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique // stored lowercased
+  phone        String
+  passwordHash String
+  logoUrl      String?
+  description  String?
+  isActive     Boolean  @default(true) // admins can deactivate an organization
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  events Event[]
+}
+
+model Admin {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+// ---------- Events ----------
+
+enum EventCategory {
+  CONFERENCE
+  WORKSHOP
+  MEETUP
+  HACKATHON
+  CULTURAL
+  SPORTS
+  WEBINAR
+  OTHER
+}
+
+enum EventMode {
+  ONLINE
+  OFFLINE
+  HYBRID
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+}
+
+model Event {
+  id             String        @id @default(uuid())
+  organizationId String
+  slug           String        @unique // public URL: /event/<slug>
+  name           String
+  description    String
+  category       EventCategory
+  startsAt       DateTime      @db.Timestamptz(3)
+  endsAt         DateTime      @db.Timestamptz(3)
+  timezone       String        @default("Asia/Kolkata")
+  mode           EventMode
+  venueName      String?
+  venueAddress   String?
+  onlineUrl      String?
+  organizerName  String
+  contactEmail   String
+  contactPhone   String?
+  bannerUrl      String?
+  logoUrl        String?
+  galleryUrls    String[]      @default([])
+  promoVideoUrl  String?
+
+  status               EventStatus @default(DRAFT)
+  registrationsClosed  Boolean     @default(false) // manual "close registrations" switch
+  maxCapacity          Int // hard cap across all ticket categories
+  registeredCount      Int         @default(0) // denormalised counter, updated atomically on register
+  registrationOpensAt  DateTime    @db.Timestamptz(3)
+  registrationClosesAt DateTime    @db.Timestamptz(3)
+
+  isTakenDown    Boolean @default(false) // set by platform admin
+  takedownReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization     Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  landingPage      LandingPage?
+  formFields       FormField[]
+  ticketCategories TicketCategory[]
+  registrations    Registration[]
+
+  @@index([organizationId, startsAt])
+  @@index([status])
+}
+
+// ---------- Landing page builder ----------
+
+enum LandingTemplate {
+  CLASSIC
+  MODERN
+}
+
+enum SectionType {
+  ABOUT
+  SCHEDULE
+  SPEAKERS
+  SPONSORS
+  VENUE
+  FAQ
+  CONTACT
+  GALLERY
+  CUSTOM
+}
+
+model LandingPage {
+  id             String          @id @default(uuid())
+  eventId        String          @unique
+  template       LandingTemplate @default(CLASSIC)
+  theme          Json // { primaryColor, accentColor, backgroundColor, textColor, headingFont, bodyFont, buttonRadius }
+  heroHeading    String
+  heroSubheading String?
+  highlights     String[]        @default([])
+  updatedAt      DateTime        @updatedAt
+
+  event    Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  sections LandingSection[]
+}
+
+model LandingSection {
+  id            String      @id @default(uuid())
+  landingPageId String
+  type          SectionType
+  title         String
+  position      Int
+  isVisible     Boolean     @default(true)
+  content       Json // shape depends on `type`; validated by a zod discriminated union in the API
+
+  landingPage LandingPage @relation(fields: [landingPageId], references: [id], onDelete: Cascade)
+
+  @@index([landingPageId, position])
+}
+
+// ---------- Registration form builder ----------
+
+enum FieldType {
+  SHORT_TEXT
+  LONG_TEXT
+  EMAIL
+  PHONE
+  NUMBER
+  DROPDOWN
+  RADIO
+  CHECKBOX
+  DATE
+}
+
+model FormField {
+  id          String    @id @default(uuid())
+  eventId     String
+  key         String // stable identifier, e.g. "full_name"
+  label       String
+  type        FieldType
+  required    Boolean   @default(false)
+  placeholder String?
+  helpText    String?
+  options     String[]  @default([]) // for DROPDOWN / RADIO / CHECKBOX
+  validation  Json? // { minLength, maxLength, min, max }
+  isSystem    Boolean   @default(false) // full_name / email: locked, always required
+  position    Int
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, key])
+  @@index([eventId, position])
+}
+
+// ---------- Tickets & registrations ----------
+
+model TicketCategory {
+  id              String  @id @default(uuid())
+  eventId         String
+  name            String
+  description     String?
+  capacity        Int
+  registeredCount Int     @default(0) // updated atomically with a conditional increment
+  position        Int     @default(0)
+  isActive        Boolean @default(true)
+
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  registrations Registration[]
+
+  @@unique([eventId, name])
+}
+
+enum RegistrationStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model Registration {
+  id               String             @id @default(uuid())
+  code             String             @unique // human-friendly, unguessable registration ID shown on the ticket
+  eventId          String
+  ticketCategoryId String
+  // Copied out of `answers` into real columns so search, email and de-duplication are indexed.
+  attendeeName     String
+  attendeeEmail    String
+  attendeePhone    String?
+  // Snapshot: [{ fieldId, key, label, type, value }] so later edits to the form never lose data.
+  answers          Json
+  status           RegistrationStatus @default(CONFIRMED)
+  createdAt        DateTime           @default(now())
+
+  event          Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  ticketCategory TicketCategory @relation(fields: [ticketCategoryId], references: [id], onDelete: NoAction)
+
+  @@unique([eventId, attendeeEmail]) // one registration per email per event
+  @@index([eventId, createdAt])
+  @@index([ticketCategoryId])
+}
