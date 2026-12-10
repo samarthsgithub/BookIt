@@ -28,7 +28,7 @@ export function verifyToken(token: string): TokenPayload | null {
 /** httpOnly so JavaScript (and XSS) can't read it; the browser sends it automatically. */
 export const authCookieOptions = {
   httpOnly: true,
-  secure: env.isProduction,
+  secure: env.cookieSecure,
   sameSite: 'lax' as const,
   path: '/',
   maxAge: 7 * 24 * 60 * 60 * 1000,
