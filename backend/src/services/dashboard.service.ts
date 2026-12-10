@@ -13,13 +13,13 @@ export async function getDashboard(orgId: string) {
       where: { ...own, endsAt: { gte: now } },
       orderBy: { startsAt: 'asc' },
       take: 6,
-      select: { id: true, name: true, slug: true, startsAt: true, status: true, registeredCount: true, maxCapacity: true, bannerUrl: true },
+      select: { id: true, name: true, slug: true, startsAt: true, status: true, registeredCount: true, maxCapacity: true, bannerUrl: true, isTakenDown: true, registrationsClosed: true },
     }),
     prisma.event.findMany({
       where: { ...own, endsAt: { lt: now } },
       orderBy: { startsAt: 'desc' },
       take: 6,
-      select: { id: true, name: true, slug: true, startsAt: true, status: true, registeredCount: true, maxCapacity: true, bannerUrl: true },
+      select: { id: true, name: true, slug: true, startsAt: true, status: true, registeredCount: true, maxCapacity: true, bannerUrl: true, isTakenDown: true, registrationsClosed: true },
     }),
     prisma.registration.findMany({
       where: { event: own },
