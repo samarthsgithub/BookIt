@@ -87,7 +87,7 @@ export default function NewEventPage() {
     <div className="mx-auto max-w-3xl">
       <PageHeader title="Create a new event" description="A few quick steps. You can change everything later." />
 
-      <ol className="mb-6 flex items-center gap-1 overflow-x-auto pb-1 sm:gap-2" aria-label="Progress">
+      <ol className="mb-6 flex flex-wrap items-center gap-1 gap-y-2 sm:gap-2" aria-label="Progress">
         {WIZARD_STEPS.map((s, i) => (
           <li key={s.id} className="flex items-center gap-1 sm:gap-2">
             <button
