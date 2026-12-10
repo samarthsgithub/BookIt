@@ -20,6 +20,8 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   MAIL_FROM: z.string().default('EventHub <no-reply@eventhub.dev>'),
+  /** Enables POST /api/v1/ops/seed (re-seeds demo data) when set. Needed on hosts with no shell access. Leave unset to disable. */
+  SEED_TOKEN: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

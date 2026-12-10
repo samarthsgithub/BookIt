@@ -7,6 +7,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { adminRouter } from './routes/admin.routes';
 import { authRouter } from './routes/auth.routes';
 import { orgRouter } from './routes/event.routes';
+import { opsRouter } from './routes/ops.routes';
 import { publicRouter } from './routes/public.routes';
 import { LOCAL_UPLOAD_DIR } from './services/upload.service';
 
@@ -27,6 +28,7 @@ export function createApp() {
   api.use('/auth', authRouter);
   api.use('/public', publicRouter);
   api.use('/admin', adminRouter);
+  api.use('/ops', opsRouter);
   api.use('/', orgRouter);
   app.use('/api/v1', api);
 

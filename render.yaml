@@ -37,3 +37,5 @@ services:
         sync: false
       - key: MAIL_FROM
         sync: false
+      - key: SEED_TOKEN
+        sync: false # set to enable POST /api/v1/ops/seed; leave unset to disable it
