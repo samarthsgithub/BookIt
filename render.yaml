@@ -27,6 +27,8 @@ services:
         sync: false
       - key: CLOUDINARY_API_SECRET
         sync: false
+      - key: RESEND_API_KEY
+        sync: false # preferred: raw SMTP is unreliable from Render's free tier (HTTPS API is not)
       - key: SMTP_HOST
         value: smtp.gmail.com
       - key: SMTP_PORT

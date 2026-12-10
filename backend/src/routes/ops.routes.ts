@@ -46,6 +46,7 @@ opsRouter.post('/test-email', authLimiter, requireSeedToken, async (req, res) =>
 
   const config = {
     mailEnabled: env.mailEnabled,
+    resendKeySet: Boolean(env.RESEND_API_KEY),
     smtpHost: env.SMTP_HOST ?? null,
     smtpPort: env.SMTP_PORT,
     smtpUserSet: Boolean(env.SMTP_USER),

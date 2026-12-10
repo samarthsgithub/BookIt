@@ -44,7 +44,7 @@ Fully built public page: **`/event/techfest-2027`**
 | Backend | **Node.js + Express 5 + TypeScript** | An explicit middleware chain (`requireOrg → loadOwnedEvent → validate → controller → service`) that is easy to read and reason about. Express 5 forwards errors from async handlers automatically. |
 | Database | **PostgreSQL + Prisma 6** | The data is relational (organization → events → tickets → registrations) and needs **transactions** for seat counting. Postgres **JSONB** stores flexible parts (section content, answer snapshots) without a table per section type. Prisma gives typed queries and versioned migrations, and the schema file documents the model. |
 | File storage | **Cloudinary** (local-disk fallback) | Free hosting platforms wipe their disk on redeploy. Without Cloudinary keys, images are saved to `backend/uploads` so local setup needs no account. |
-| Email | **Nodemailer + Gmail SMTP** | Real delivery with a Gmail App Password. Without SMTP keys, emails are logged instead of sent, so registration still works. |
+| Email | **Resend** (Nodemailer/SMTP fallback) | An HTTPS API, so delivery isn't affected by hosts that throttle outbound raw SMTP (this bit Render's free tier in practice). Without any mail config, emails are logged instead of sent, so registration still works. |
 | Extras | dnd-kit (drag-and-drop), Recharts (chart), qrcode + pdfkit (tickets), Vitest + Supertest (tests) | |
 
 ## Architecture
@@ -56,7 +56,7 @@ flowchart LR
   N -->|"rewrite proxy + SSR fetch"| E[Express API]
   E --> P[(PostgreSQL)]
   E --> C[Cloudinary]
-  E --> M[Gmail SMTP]
+  E --> M[Resend]
 ```
 
 * **`frontend/`** contains only UI and routes. **`backend/`** owns all data and business rules.
@@ -233,7 +233,7 @@ npm run dev                     # http://localhost:3000
 | `FRONTEND_URL` | yes | Used in emails, QR codes and local upload URLs |
 | `CORS_ORIGINS` | | Allowed browser origins (only used if the API is called directly) |
 | `CLOUDINARY_*` | | Image storage; falls back to local disk |
-| `SMTP_*`, `MAIL_FROM` | | Gmail SMTP with an [App Password](https://support.google.com/accounts/answer/185833); falls back to logging |
+| `RESEND_API_KEY`, `MAIL_FROM` | | [Resend](https://resend.com) API key (preferred); `SMTP_*` is a Nodemailer/Gmail fallback; falls back to logging with neither set |
 | `TEST_DATABASE_URL` | for tests | A separate database for `npm test` |
 
 `frontend/.env.example`: `BACKEND_URL`, the API base URL for the proxy and server-side rendering.
@@ -291,7 +291,7 @@ Covers: dynamic form validation (formats, ranges, options, required and optional
 
 ## Deployment
 * **Database: Neon.** Create a project and copy the pooled connection string.
-* **API: Render.** "New → Blueprint" uses `render.yaml` (root dir `backend`, build `npm ci --include=dev && npm run build`, start `npm run start:prod`, which applies migrations). Set `DATABASE_URL`, `FRONTEND_URL` / `CORS_ORIGINS` (the Vercel URL), and the Cloudinary and SMTP keys. To seed, run `npm run seed` once from Render's shell.
+* **API: Render.** "New → Blueprint" uses `render.yaml` (root dir `backend`, build `npm ci --include=dev && npm run build`, start `npm run start:prod`, which applies migrations). Set `DATABASE_URL`, `FRONTEND_URL` / `CORS_ORIGINS` (the Vercel URL), the Cloudinary keys, and `RESEND_API_KEY`. The free plan has no shell, so to seed, set `SEED_TOKEN` and `POST /api/v1/ops/seed` with header `x-seed-token: <value>` once.
 * **Web: Vercel.** Import the repo with root directory `frontend` and set `BACKEND_URL` to the Render URL. Rewrites are evaluated at build time, so redeploy after changing it.
 
 ## Assumptions
@@ -309,5 +309,5 @@ Covers: dynamic form validation (formats, ranges, options, required and optional
 * **Skipped:** file-upload form fields (bonus), password reset and email verification, attendee self-cancellation, waitlists, and check-in scanning of the QR code (the QR code links to the ticket page).
 * The map embed uses Google's keyless embed URL; some browsers or ad blockers may block it. The "Open in Google Maps" link always works.
 * Rate limits are kept in memory, which is fine for a single instance. Multiple instances would need a shared store such as Redis.
-* The free Render plan sleeps when idle, so the first request after a while can take about 30–50 seconds.
-* Without SMTP credentials, confirmation emails are only logged on the server.
+* The free Render plan sleeps when idle, so the first request after a while can take about 30–50 seconds. A scheduled GitHub Actions job (`.github/workflows/keep-alive.yml`) pings `/health` every 10 minutes to keep it warm.
+* Without `RESEND_API_KEY` (or `SMTP_*`) set, confirmation emails are only logged on the server.
