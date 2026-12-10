@@ -1,21 +1,34 @@
 @import "tailwindcss";
 
-/* App design tokens (dashboard UI). Event landing pages use their own theme via CSS variables. */
+/*
+ * App design tokens (dashboard UI): a warm clay accent on a cream canvas, with a serif used
+ * for display headings, instead of the indigo-on-white-with-Inter look. Event landing pages
+ * have their own independent theme via CSS variables (see event-landing-page.tsx).
+ */
 @theme {
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
+  --color-brand-50: #fdf2ec;
+  --color-brand-100: #fae3d4;
+  --color-brand-200: #f3c4a3;
+  --color-brand-500: #c2592e;
+  --color-brand-600: #a8441f;
+  --color-brand-700: #8a3618;
+  --color-canvas: #faf7f1;
+  --color-ink: #211c18;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
 }
 
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    @apply bg-canvas text-ink antialiased;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
   }
 }

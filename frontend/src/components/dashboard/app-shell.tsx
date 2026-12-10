@@ -53,7 +53,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               href={href}
               className={cn(
                 'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium',
-                active ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+                active ? 'bg-brand-50 text-brand-700' : 'text-ink/70 hover:bg-stone-100 hover:text-ink',
               )}
             >
               <Icon className="h-4 w-4" /> {label}
@@ -61,7 +61,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           );
         })}
       </nav>
-      <div className="border-t border-slate-200 p-3">
+      <div className="border-t border-stone-200 p-3">
         <div className="flex items-center gap-3 px-2 py-2">
           {org.logoUrl ? (
             <img src={org.logoUrl} alt="" className="h-9 w-9 rounded-lg object-cover" />
@@ -71,13 +71,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-slate-900">{org.name}</p>
-            <p className="truncate text-xs text-slate-500">{org.email}</p>
+            <p className="truncate text-sm font-medium text-ink">{org.name}</p>
+            <p className="truncate text-xs text-ink/50">{org.email}</p>
           </div>
         </div>
         <button
           onClick={() => logout.mutate()}
-          className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100"
+          className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink/70 hover:bg-stone-100"
         >
           <LogOut className="h-4 w-4" /> Log out
         </button>
@@ -87,20 +87,20 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-200 bg-white lg:block">{sidebar}</aside>
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-stone-200 bg-white lg:block">{sidebar}</aside>
 
       {/* Mobile top bar + drawer */}
-      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
+      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-stone-200 bg-white px-4 py-3 lg:hidden">
         <Logo href="/dashboard" />
-        <button onClick={() => setMobileOpen(true)} className="rounded-md p-2 hover:bg-slate-100" aria-label="Open menu">
+        <button onClick={() => setMobileOpen(true)} className="rounded-md p-2 hover:bg-stone-100" aria-label="Open menu">
           <Menu className="h-5 w-5" />
         </button>
       </div>
       {mobileOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-slate-900/40" onClick={() => setMobileOpen(false)} />
+          <div className="absolute inset-0 bg-ink/40" onClick={() => setMobileOpen(false)} />
           <aside className="absolute inset-y-0 left-0 w-72 bg-white shadow-xl">
-            <button onClick={() => setMobileOpen(false)} className="absolute top-4 right-3 rounded-md p-2 hover:bg-slate-100" aria-label="Close menu">
+            <button onClick={() => setMobileOpen(false)} className="absolute top-4 right-3 rounded-md p-2 hover:bg-stone-100" aria-label="Close menu">
               <X className="h-5 w-5" />
             </button>
             {sidebar}
