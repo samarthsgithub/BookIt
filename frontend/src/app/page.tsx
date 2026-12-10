@@ -15,6 +15,7 @@ export default function HomePage() {
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-6 sm:px-8">
         <Logo />
         <nav className="flex items-center gap-2">
+          <Link href="/discover" className={buttonClass('ghost')}>Discover events</Link>
           <Link href="/login" className={buttonClass('ghost')}>Log in</Link>
           <Link href="/signup" className={buttonClass('primary')}>Get started</Link>
         </nav>
@@ -34,8 +35,8 @@ export default function HomePage() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link href="/signup" className={buttonClass('primary', 'lg')}>Create your organization</Link>
-            <Link href="/event/techfest-2027" className="group inline-flex items-center gap-1.5 text-sm font-medium text-ink/70 hover:text-ink">
-              See a live example
+            <Link href="/discover" className="group inline-flex items-center gap-1.5 text-sm font-medium text-ink/70 hover:text-ink">
+              Browse live events
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           </div>

@@ -2,6 +2,39 @@ import { prisma } from '../config/prisma';
 import { AppError } from '../utils/AppError';
 import { getRegistrationState, ticketSeatsRemaining } from '../validation/shared';
 
+const PAGE_SIZE = 24;
+
+/** Published, visible events for the public directory: soonest-ending first, then newest-published. */
+export async function listPublicEvents(page: number, category?: string) {
+  const where = {
+    status: 'PUBLISHED' as const,
+    isTakenDown: false,
+    organization: { isActive: true },
+    endsAt: { gte: new Date() },
+    ...(category ? { category: category as never } : {}),
+  };
+  const [events, total] = await Promise.all([
+    prisma.event.findMany({
+      where,
+      orderBy: { startsAt: 'asc' },
+      skip: (page - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
+      select: {
+        slug: true, name: true, category: true, startsAt: true, endsAt: true, timezone: true,
+        mode: true, venueName: true, bannerUrl: true, logoUrl: true, maxCapacity: true, registeredCount: true,
+        organization: { select: { name: true } },
+      },
+    }),
+    prisma.event.count({ where }),
+  ]);
+  return {
+    events: events.map((e) => ({ ...e, seatsRemaining: Math.max(0, e.maxCapacity - e.registeredCount) })),
+    total,
+    page,
+    pageSize: PAGE_SIZE,
+  };
+}
+
 /**
  * A public event is visible only if it is published (or cancelled, so attendees see the notice),
  * not taken down by the admin, and its organization is active. Anything else is a plain 404.

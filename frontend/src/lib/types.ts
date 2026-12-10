@@ -128,6 +128,28 @@ export interface LandingEvent {
   organization?: { name: string; logoUrl: string | null };
 }
 
+/** One card in the public events directory (GET /public/events). */
+export interface PublicEventSummary {
+  slug: string;
+  name: string;
+  category: EventCategory;
+  startsAt: string;
+  endsAt: string;
+  mode: EventMode;
+  venueName: string | null;
+  bannerUrl: string | null;
+  logoUrl: string | null;
+  seatsRemaining: number;
+  organization: { name: string };
+}
+
+export interface PublicEventsResponse {
+  events: PublicEventSummary[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
 export interface PublicEventResponse {
   event: LandingEvent & { id: string };
   landingPage: LandingPage;

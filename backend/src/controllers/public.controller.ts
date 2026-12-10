@@ -1,6 +1,12 @@
 import { Request, Response } from 'express';
-import { getPublicEvent } from '../services/public.service';
+import { getPublicEvent, listPublicEvents } from '../services/public.service';
 import * as registrationService from '../services/registration.service';
+
+export async function listEvents(req: Request, res: Response) {
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const category = typeof req.query.category === 'string' ? req.query.category : undefined;
+  res.json(await listPublicEvents(page, category));
+}
 
 export async function getEvent(req: Request, res: Response) {
   res.json(await getPublicEvent(String(req.params.slug)));
