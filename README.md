@@ -4,9 +4,9 @@ Organizations sign up, create events, design a public landing page without code,
 
 | | |
 |---|---|
-| **Live app** | _add Vercel URL after deploying_ |
-| **API** | _add Render URL after deploying_ |
-| **Demo video** | _add Loom / YouTube link_ |
+| **Live app** | [_add Vercel URL after deploying_ ](https://book-it-green.vercel.app/)|
+| **API** | [_add Render URL after deploying_](https://eventhub-api-vihz.onrender.com) |
+| **Demo video** | _add Loom / YouTube link_ ( could not record because of time limit and i was facing lot of internet connection issues. Pls wait for 30 sec on first api hit as i am using render free tier. |
 
 ### Test credentials (created by `npm run seed`)
 
